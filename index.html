@@ -4,8 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1f6f6b">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Marrow">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Marrow – a novel writing room</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Literata:opsz,wght@7..72,400;7..72,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Literata:opsz,wght@7..72,400;7..72,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#dfe6e4;--panel:#e9eeec;--paper:#f7f9f8;--ink:#1c2826;--mute:#62726f;--line:#c8d3d0;--accent:#1f6f6b;--on:#fff;
 --ui:'Instrument Sans',system-ui,sans-serif;--serif:'Literata',Georgia,serif;--disp:'Fraunces',Georgia,serif;
@@ -166,7 +174,7 @@ body.showL nav,body.showR aside{transform:none}}
 <dialog id="ms"><div class="row"><h3 style="font:700 20px var(--disp);margin:0">Manuscript (plain text)</h3><span><button class="btn" id="copy">Copy all</button> <button class="btn" id="saveTxt">Save .txt</button> <button class="btn" id="closeMs">Close</button></span></div><p class="empty">Copy this into your word processor, or select it to share.</p><textarea id="msText" readonly></textarea></dialog>
 <div id="toast" role="status"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -335,6 +343,7 @@ if(window.claude)claude.use('downloads').then(d=>{if(!d)$('#bPdf').hidden=$('#sa
 addEventListener('beforeunload',()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}});
 
 setTheme(L.theme);$('#gDay').value=L.goal;loadStory();
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 </script>
 </body>
 </html>

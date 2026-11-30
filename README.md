@@ -9,6 +9,11 @@ Static page (`index.html`) plus one serverless function (`api/feedback.js`).
 3. Add the environment variable `ANTHROPIC_API_KEY` (optional: `ANTHROPIC_MODEL`).
 4. Deploy. Everything except AI feedback works without the key.
 
+## Install on your phone
+Open the deployed https:// address in Chrome (Android) or Safari (iPhone), then use
+Install app / Add to Home Screen. It opens full-screen and works offline after the first visit.
+(The preview inside claude.ai can't be installed; only the Vercel site can.)
+
 ## Local
 `npx vercel dev` (needs a `.env.local` with ANTHROPIC_API_KEY for feedback).
 
