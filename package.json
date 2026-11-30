@@ -1,0 +1,1 @@
+{ "name": "marrow", "version": "1.0.0", "private": true, "description": "A novel writing room", "engines": { "node": ">=18" } }
