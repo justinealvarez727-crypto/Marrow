@@ -100,6 +100,26 @@ body.showL nav,body.showR aside{transform:none}}
 @media (max-width:640px){.page{padding:32px 22px 48px}#title{font-size:26px}#text{font-size:17px}.scroll{padding:14px 10px 100px}.stat small{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .fbout{white-space:pre-wrap;font:400 14px/1.65 var(--serif);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:12px}.pane select{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.bnav{display:none}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:4;display:none}body.showL #scrim,body.showR #scrim{display:block}
+.mlist{display:grid;gap:8px;margin-top:14px}dialog .themes{margin-top:6px}
+body.focus .bnav{display:none}
+@media (max-width:700px){
+header{padding:8px 10px;gap:8px}
+header .brand,header .themes,header .seg,header #bFocus,header #bMs,header #bPdf,header #bL,header #bR,header .sp{display:none}
+#book{flex:1;width:auto;font-size:16px}
+.bnav{display:grid;grid-template-columns:repeat(5,1fr);grid-column:1/-1;position:relative;z-index:8;background:var(--panel);border-top:1px solid var(--line)}
+.bnav button{padding:12px 0 11px;font-size:12px;color:var(--mute);border-top:2px solid transparent;margin-top:-1px}
+.bnav button[aria-pressed=true]{color:var(--ink);font-weight:600;border-top-color:var(--accent)}
+.scroll{padding:0 0 24px}
+.page{border:0;border-radius:0;padding:22px 18px 40px;max-width:none}
+.tb{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:6px 8px}.tb button{flex:none;white-space:nowrap;padding:7px 10px}
+.bar{padding:6px 12px}#sRead{display:none}
+.bible{padding:18px 14px 24px}.bt{font-size:23px}
+nav,aside{padding-bottom:72px}
+#list li{padding:12px 6px}.dot{position:relative}.dot:after{content:'';position:absolute;inset:-10px}
+.pane textarea,.pane select,.pane input,.bw textarea,.bw input,.bw select{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -168,8 +188,15 @@ body.showL nav,body.showR aside{transform:none}}
     <p class="empty" id="sprintNote">Write without stopping. Marrow counts the words you add before the timer ends.</p>
   </div>
 </aside>
+<div class="bnav" role="navigation" aria-label="Main">
+  <button data-n="c" aria-pressed="false">Chapters</button><button data-n="w" aria-pressed="true">Write</button><button data-n="b" aria-pressed="false">Bible</button><button data-n="n" aria-pressed="false">Notes</button><button data-n="m" aria-pressed="false">More</button>
+</div>
 </div>
 <button class="btn pri" id="unfocus">Exit focus</button>
+<div id="scrim"></div>
+<dialog id="more"><div class="row"><h3 style="font:700 20px var(--disp);margin:0">Menu</h3><button class="btn" id="closeMore">Close</button></div>
+<p class="empty" style="margin:12px 0 0">Theme</p><div class="themes" role="group" aria-label="Theme"><button data-th="mist" style="background:#f7f9f8" aria-label="Mist theme"></button><button data-th="lamp" style="background:#172a3b" aria-label="Lamp theme"></button><button data-th="parchment" style="background:#f6eedd" aria-label="Parchment theme"></button></div>
+<div class="mlist"><button class="btn" data-do="#bLib">Your stories</button><button class="btn" data-do="#bFocus">Focus mode</button><button class="btn" data-do="#bMs">Read manuscript</button><button class="btn pri" data-do="#bPdf">Export PDF</button></div></dialog>
 <dialog id="lib"><div class="row"><h3 style="font:700 20px var(--disp);margin:0">Your stories</h3><span><button class="btn pri" id="newStory">New story</button> <button class="btn" id="closeLib">Close</button></span></div><div id="libList"></div></dialog>
 <dialog id="ms"><div class="row"><h3 style="font:700 20px var(--disp);margin:0">Manuscript (plain text)</h3><span><button class="btn" id="copy">Copy all</button> <button class="btn" id="saveTxt">Save .txt</button> <button class="btn" id="closeMs">Close</button></span></div><p class="empty">Copy this into your word processor, or select it to share.</p><textarea id="msText" readonly></textarea></dialog>
 <div id="toast" role="status"></div>
@@ -342,7 +369,15 @@ $('#bPdf').onclick=()=>{if(!window.jspdf){toast('The PDF tool didn’t load. Che
 if(window.claude)claude.use('downloads').then(d=>{if(!d)$('#bPdf').hidden=$('#saveTxt').hidden=true}).catch(()=>{});
 addEventListener('beforeunload',()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}});
 
-setTheme(L.theme);$('#gDay').value=L.goal;loadStory();
+/* mobile navigation */
+function markNav(){const c=document.body.classList,on={c:c.contains('showL'),n:c.contains('showR'),b:c.contains('bv')&&!c.contains('showL')&&!c.contains('showR')};on.w=!on.c&&!on.n&&!on.b;$$('.bnav button').forEach(b=>b.setAttribute('aria-pressed',!!on[b.dataset.n]))}
+$$('.bnav button').forEach(b=>b.onclick=()=>{const k=b.dataset.n,c=document.body.classList;c.remove('showL','showR');
+  if(k==='w')view(false);else if(k==='b')view(true);else if(k==='c')c.add('showL');else if(k==='n'){view(false);c.add('showR')}else $('#more').showModal();markNav()});
+$('#scrim').onclick=()=>document.body.classList.remove('showL','showR');
+$('#closeMore').onclick=()=>$('#more').close();
+$$('[data-do]').forEach(b=>b.onclick=()=>{$('#more').close();$(b.dataset.do).click()});
+new MutationObserver(markNav).observe(document.body,{attributes:true,attributeFilter:['class']});
+setTheme(L.theme);$('#gDay').value=L.goal;loadStory();markNav();
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 </script>
 </body>
